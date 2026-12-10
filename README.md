@@ -9,7 +9,7 @@
 
 Basic examples using the [Droste](https://github.com/higherkindness/droste) library.
 
-Also illustrates property-based testing using [ScalaCheck](https://www.scalacheck.org).
+Also illustrates property-based testing using [ScalaCheck](https://www.scalacheck.org) through MUnit’s `ScalaCheckSuite`.
 
 To run the tests:
 
