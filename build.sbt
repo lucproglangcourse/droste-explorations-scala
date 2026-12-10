@@ -16,7 +16,7 @@ scalacOptions ++= Seq(
 
 libraryDependencies ++= Seq(
   "io.higherkindness" %% "droste-core" % "0.10.0",
-  "org.scalameta" %% "munit-scalacheck" % "1.3.6" % Test
+  "org.scalameta" %% "munit-scalacheck" % "1.3.1" % Test
 )
 
 // The existing large hylomorphism case needs more stack than the default JVM provides.
