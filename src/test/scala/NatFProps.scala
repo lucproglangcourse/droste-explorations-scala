@@ -1,5 +1,4 @@
 import cats.*
-import cats.implicits.*
 import higherkindness.droste.*
 import higherkindness.droste.data.*
 import org.scalacheck.{ Prop, Properties }
@@ -29,7 +28,7 @@ object NatFProps extends Properties("NatF"):
     case Zero extends NatF[Nothing]
     case Succ[+T](n: T) extends NatF[T]
 
-  import NatF.{given, *}
+  import NatF.*
 
   /** Enable typesafe equality (hypothetical) between `Nothing` and any other type. */
   given CanEqual[Nothing, Any] = CanEqual.derived
@@ -65,13 +64,15 @@ object NatFProps extends Properties("NatF"):
    */
   val toIntA: Algebra[NatF, Int] = Algebra:
     case Zero => 0
-    case Succ(n) if n >= 0 => n + 1
+    case Succ(n) =>
+      require(n >= 0, "A natural number cannot be negative")
+      n + 1
 
   // Using the catamorphism, we now can fold the `toInt` algebra into instances.
   // (This is an example of recursion.)
   val toInt = scheme.cata(toIntA)
-  property("cata0") = Prop { toInt(zero) == 0 }
-  property("cata3") = Prop { toInt(succ(succ(succ(zero)))) == 3 }
+  val _ = property("cata0") = Prop { toInt(zero) == 0 }
+  val _ = property("cata3") = Prop { toInt(succ(succ(succ(zero)))) == 3 }
 
   /**
    * Conversion from `Int` as an `NatF`-coalgebra
@@ -86,15 +87,15 @@ object NatFProps extends Properties("NatF"):
   // we can now unfold a `Nat` from an `Int`.
   // (This is an example of corecursion.)
   val fromInt = scheme.ana(fromIntCoA)
-  property("ana0") = Prop { toInt(fromInt(0)) == 0 }
-  property("ana7") = Prop { toInt(fromInt(7)) == 7 }
-  property("anaForall") = Prop.forAll { (i: Int) => (i >= 0 && i < 100000) ==> { toInt(fromInt(i)) == i } }
+  val _ = property("ana0") = Prop { toInt(fromInt(0)) == 0 }
+  val _ = property("ana7") = Prop { toInt(fromInt(7)) == 7 }
+  val _ = property("anaForall") = Prop.forAll { (i: Int) => (i >= 0 && i < 100000) ==> { toInt(fromInt(i)) == i } }
 
   val fromToInt = scheme.hylo(toIntA, fromIntCoA)
-  property("hylo0") = Prop { fromToInt(0) == 0 }
-  property("hylo7") = Prop { fromToInt(7) == 7 }
-  property("hyloBig") = Prop { val big = 5000; fromToInt(big) == big }
-  property("hyloForall") = Prop.forAll { (i: Int) => (i >= 0 && i < 100000) ==> { fromToInt(i) == i } }
+  val _ = property("hylo0") = Prop { fromToInt(0) == 0 }
+  val _ = property("hylo7") = Prop { fromToInt(7) == 7 }
+  val _ = property("hyloBig") = Prop { val big = 5000; fromToInt(big) == big }
+  val _ = property("hyloForall") = Prop.forAll { (i: Int) => (i >= 0 && i < 100000) ==> { fromToInt(i) == i } }
 
   // TODO this causes a stack overflow -> need to make stack-safe by converting to hylomorphism
   // property("anaForall") = Prop.forAll { (i: Int) => i >= 0 ==> { toInt(fromInt(i)) == i } }
@@ -111,10 +112,10 @@ object NatFProps extends Properties("NatF"):
 
   val plus = (m: Nat) => scheme.cata(plusA(m))
 
-  property("cata00") = Prop { toInt(plus(zero)(zero)) == 0 }
-  property("cata03") = Prop { toInt(plus(three)(zero)) == 3 }
-  property("cata30") = Prop { toInt(plus(zero)(three)) == 3 }
-  property("cata23") = Prop { toInt(plus(three)(two)) == 5 }
+  val _ = property("cata00") = Prop { toInt(plus(zero)(zero)) == 0 }
+  val _ = property("cata03") = Prop { toInt(plus(three)(zero)) == 3 }
+  val _ = property("cata30") = Prop { toInt(plus(zero)(three)) == 3 }
+  val _ = property("cata23") = Prop { toInt(plus(three)(two)) == 5 }
 
   /**
    * Multiplication by a number `m` as an `NatF`-algebra for carrier object
@@ -128,10 +129,10 @@ object NatFProps extends Properties("NatF"):
 
   val times = (m: Nat) => scheme.cata(timesA(m))
 
-  property("cataOnTimes00") = Prop { toInt(times(zero)(zero)) == 0 }
-  property("cataOnTimes03") = Prop { toInt(times(three)(zero)) == 0 }
-  property("cataOnTimes30") = Prop { toInt(times(zero)(three)) == 0 }
-  property("cataOnTimes23") = Prop { toInt(times(three)(two)) == 6 }
+  val _ = property("cataOnTimes00") = Prop { toInt(times(zero)(zero)) == 0 }
+  val _ = property("cataOnTimes03") = Prop { toInt(times(three)(zero)) == 0 }
+  val _ = property("cataOnTimes30") = Prop { toInt(times(zero)(three)) == 0 }
+  val _ = property("cataOnTimes23") = Prop { toInt(times(three)(two)) == 6 }
 
   /**
    * Argument function for `para`. Returns `one` when there is no accumulated
